@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    env_file:
+      - .env
+    environment:
+      # Ensure DATABASE_URL points to host "db" when running in compose.
+      DATABASE_URL: ${DATABASE_URL}
+      API_KEY: ${API_KEY}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY}
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    command: >
+      sh -c "python -m flask --app wsgi:app db upgrade
+      && gunicorn -b 0.0.0.0:5000 wsgi:app"
+
+volumes:
+  pgdata:
+

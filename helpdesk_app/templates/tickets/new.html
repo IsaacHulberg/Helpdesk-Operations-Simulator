@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}New ticket · Helpdesk{% endblock %}
+
+{% block content %}
+  <div class="pagehead">
+    <h1>New ticket</h1>
+  </div>
+
+  <form class="card form" method="post">
+    <div class="grid">
+      <label>
+        <span>Title</span>
+        <input name="title" required />
+      </label>
+
+      <label>
+        <span>Category</span>
+        <input name="category" placeholder="e.g. Identity, Network, Access" />
+      </label>
+
+      <label>
+        <span>Priority</span>
+        <select name="priority">
+          {% for p in priorities %}
+            <option value="{{ p }}" {% if p == "P3" %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Status</span>
+        <select name="status">
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if s == "New" %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      <span>Description</span>
+      <textarea name="description" rows="8" required></textarea>
+    </label>
+
+    <h2 class="sectionhead">Requester</h2>
+    <div class="grid">
+      <label>
+        <span>Username</span>
+        <input name="requester_username" required />
+      </label>
+      <label>
+        <span>Display name</span>
+        <input name="requester_display_name" />
+      </label>
+      <label>
+        <span>Department</span>
+        <input name="requester_department" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input name="requester_email" type="email" />
+      </label>
+    </div>
+
+    <h2 class="sectionhead">Asset (optional)</h2>
+    <div class="grid">
+      <label>
+        <span>Hostname</span>
+        <input name="asset_hostname" placeholder="e.g. WKS02" />
+      </label>
+      <label>
+        <span>Type</span>
+        <input name="asset_type" placeholder="workstation" />
+      </label>
+      <label>
+        <span>Location</span>
+        <input name="asset_location" placeholder="HQ" />
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="button" type="submit">Create ticket</button>
+      <a class="button button--secondary" href="{{ url_for('web.ticket_list') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
+

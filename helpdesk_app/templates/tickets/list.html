@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Tickets · Helpdesk{% endblock %}
+
+{% block content %}
+  <div class="pagehead">
+    <h1>Tickets</h1>
+    <a class="button" href="{{ url_for('web.ticket_new') }}">Create ticket</a>
+  </div>
+
+  {% if not tickets %}
+    <div class="card">
+      <p>No tickets yet.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Number</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Requester</th>
+            <th>Asset</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+            {% set pr = (t.priority.value if t.priority else "") %}
+            <tr class="{{ 'ticketrow ticketrow--' ~ pr if pr else 'ticketrow' }}">
+              <td>{{ t.id }}</td>
+              <td><a href="{{ url_for('web.ticket_detail', ticket_id=t.id) }}">{{ t.ticket_number }}</a></td>
+              <td>{{ t.title }}</td>
+              <td>
+                {% if pr %}
+                  <span class="prio prio--{{ pr }}">{{ pr }}</span>
+                {% endif %}
+              </td>
+              <td>{{ t.status.value if t.status else "" }}</td>
+              <td>{{ t.requester.display_name if t.requester else "" }}</td>
+              <td>{{ t.asset.hostname if t.asset else "" }}</td>
+              <td>{{ t.updated_at.strftime("%Y-%m-%d %H:%M") if t.updated_at else "" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
+

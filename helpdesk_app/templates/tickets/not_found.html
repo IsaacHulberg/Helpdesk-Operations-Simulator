@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Not found · Helpdesk{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Ticket not found</h1>
+    <p>No ticket exists with id {{ ticket_id }}.</p>
+    <a class="button" href="{{ url_for('web.ticket_list') }}">Back to tickets</a>
+  </div>
+{% endblock %}
+

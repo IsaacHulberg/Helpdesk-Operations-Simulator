@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ ticket.ticket_number }} · Helpdesk{% endblock %}
+
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <h1>{{ ticket.ticket_number }}</h1>
+      <div class="muted">{{ ticket.title }}</div>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('web.ticket_list') }}">Back</a>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Details</h2>
+      <dl class="dl">
+        <dt>Category</dt><dd>{{ ticket.category }}</dd>
+        <dt>Priority</dt>
+        <dd>
+          {% if ticket.priority %}
+            <span class="prio prio--{{ ticket.priority.value }}">{{ ticket.priority.value }}</span>
+          {% endif %}
+        </dd>
+        <dt>Status</dt><dd>{{ ticket.status.value if ticket.status else "" }}</dd>
+        <dt>Requester</dt><dd>{{ ticket.requester.display_name if ticket.requester else "" }} ({{ ticket.requester.username if ticket.requester else "" }})</dd>
+        <dt>Asset</dt><dd>{{ ticket.asset.hostname if ticket.asset else "" }}</dd>
+        <dt>Created</dt><dd>{{ ticket.created_at.strftime("%Y-%m-%d %H:%M") if ticket.created_at else "" }}</dd>
+        <dt>Updated</dt><dd>{{ ticket.updated_at.strftime("%Y-%m-%d %H:%M") if ticket.updated_at else "" }}</dd>
+      </dl>
+
+      <h3>Description</h3>
+      <pre class="pre">{{ ticket.description }}</pre>
+    </div>
+
+    <div class="card">
+      <h2>Update</h2>
+      <form class="form" method="post">
+        <div class="grid">
+          <label>
+            <span>Status</span>
+            <select name="status">
+              {% for s in statuses %}
+                <option value="{{ s }}" {% if ticket.status and ticket.status.value == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            <span>Priority</span>
+            <select name="priority">
+              {% for p in priorities %}
+                <option value="{{ p }}" {% if ticket.priority and ticket.priority.value == p %}selected{% endif %}>{{ p }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label>
+          <span>Resolution summary</span>
+          <textarea name="resolution_summary" rows="3">{{ ticket.resolution_summary or "" }}</textarea>
+        </label>
+
+        <label>
+          <span>Resolution steps</span>
+          <textarea name="resolution_steps" rows="6">{{ ticket.resolution_steps or "" }}</textarea>
+        </label>
+
+        <div class="actions">
+          <button class="button" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
