@@ -5,13 +5,24 @@ from uuid import uuid4
 from helpdesk_app.models import Priority, TicketStatus
 
 
-def generate_ticket_number(prefix: str = "INC") -> str:
+def generate_ticket_number(prefix: str = "TMP") -> str:
     """
-    Generate a unique-ish ticket number without a DB roundtrip.
+    Generate a temporary unique ticket number without a DB roundtrip.
 
-    MVP choice: UUID-based for simplicity; can be swapped later for sequences.
+    Ticket numbers are now assigned from the DB autoincrement id (see
+    `format_ticket_number()`), but the DB column is NOT NULL so we need a
+    placeholder value before INSERT.
     """
     return f"{prefix}-{uuid4().hex[:8].upper()}"
+
+
+def format_ticket_number(ticket_id: int, width: int = 4) -> str:
+    """
+    Format the user-facing ticket number as a zero-padded code, e.g. 0001.
+
+    Uses the DB autoincrement `Ticket.id` so numbers are sequential.
+    """
+    return str(int(ticket_id)).zfill(width)
 
 
 def parse_priority(value) -> Priority | None:

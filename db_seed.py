@@ -41,7 +41,7 @@ def main():
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        "INC-10001",
+        "0001",
         "Password expired - user can't log in",
         "User is prompted to change password, then gets kicked back to login screen.",
         "Identity",
@@ -70,7 +70,7 @@ def main():
 
     conn.commit()
     conn.close()
-    print("✅ Seeded database with sample ticket:", "INC-10001")
+    print("✅ Seeded database with sample ticket:", "0001")
 
 if __name__ == "__main__":
     main()

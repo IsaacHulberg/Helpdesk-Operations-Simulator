@@ -8,7 +8,16 @@
       <h1>{{ ticket.ticket_number }}</h1>
       <div class="muted">{{ ticket.title }}</div>
     </div>
-    <a class="button button--secondary" href="{{ url_for('web.ticket_list') }}">Back</a>
+    <div class="actions">
+      <a class="button button--secondary" href="{{ url_for('web.ticket_list') }}">Back</a>
+      <form
+        method="post"
+        action="{{ url_for('web.ticket_delete', ticket_id=ticket.id) }}"
+        onsubmit="return confirm('Delete ticket {{ ticket.ticket_number }}? This cannot be undone.');"
+      >
+        <button class="button button--danger" type="submit">Delete</button>
+      </form>
+    </div>
   </div>
 
   <div class="grid2">

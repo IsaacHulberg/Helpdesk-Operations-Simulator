@@ -8,23 +8,160 @@
     <a class="button" href="{{ url_for('web.ticket_new') }}">Create ticket</a>
   </div>
 
+  <div class="card filters">
+    <div class="filters__top">
+      <div class="filters__meta">
+        <div class="muted">
+          {% if current_agent_username %}
+            Acting as: <strong>{{ current_agent_username }}</strong>
+          {% else %}
+            Acting as: <span class="muted">not set</span>
+          {% endif %}
+        </div>
+        <div class="muted">
+          Showing <strong>{{ tickets|length }}</strong> of <strong>{{ total }}</strong> tickets
+        </div>
+      </div>
+
+      <div class="viewbar">
+        <a class="button button--secondary button--sm" href="{{ view_urls.new_unassigned }}">New &amp; unassigned</a>
+        <a class="button button--secondary button--sm" href="{{ view_urls.waiting_on_user }}">Waiting on user</a>
+        <a class="button button--secondary button--sm" href="{{ view_urls.high_priority }}">High priority</a>
+        <a class="button button--secondary button--sm" href="{{ view_urls.recently_updated }}">Recently updated</a>
+        <a class="button button--secondary button--sm" href="{{ clear_url }}">Clear</a>
+      </div>
+    </div>
+
+    <form class="form" method="get" action="{{ url_for('web.ticket_list') }}">
+      {% if view %}
+        <input type="hidden" name="view" value="{{ view }}" />
+      {% endif %}
+      {% if sort_key and sort_key != "updated" %}
+        <input type="hidden" name="sort" value="{{ sort_key }}" />
+      {% endif %}
+      {% if sort_dir and (sort_key != "updated" or sort_dir != "desc") %}
+        <input type="hidden" name="dir" value="{{ sort_dir }}" />
+      {% endif %}
+
+      <div class="grid3">
+        <label>
+          <span>Search</span>
+          <input name="q" value="{{ q }}" placeholder="Number, title, requester, asset" />
+        </label>
+
+        <label>
+          <span>Status</span>
+          <select name="status">
+            <option value="">Any</option>
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Priority</span>
+          <select name="priority">
+            <option value="">Any</option>
+            {% for p in priorities %}
+              <option value="{{ p }}" {% if selected_priority == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Category</span>
+          <select name="category">
+            <option value="">Any</option>
+            {% for c in categories %}
+              <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Asset</span>
+          <select name="asset">
+            <option value="">Any</option>
+            {% for a in assets %}
+              <option value="{{ a }}" {% if selected_asset == a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Assignee</span>
+          <select name="assignee">
+            <option value="">Anyone</option>
+            {% for username, display_name in agents %}
+              <option value="{{ username }}" {% if selected_assignee == username %}selected{% endif %}>
+                {{ display_name }} ({{ username }})
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Acting as (for “My tickets”)</span>
+          <select name="as_agent">
+            <option value="">(leave unchanged)</option>
+            <option value="__clear__">(clear)</option>
+            {% for username, display_name in agents %}
+              <option value="{{ username }}">{{ display_name }} ({{ username }})</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Per page</span>
+          <select name="per_page">
+            {% for n in [25, 50, 100, 200] %}
+              <option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %} />
+          <span>My tickets</span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="unassigned" value="1" {% if unassigned %}checked{% endif %} />
+          <span>Unassigned only</span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="button" type="submit">Apply filters</button>
+        <a class="button button--secondary" href="{{ clear_url }}">Reset</a>
+      </div>
+    </form>
+  </div>
+
   {% if not tickets %}
     <div class="card">
-      <p>No tickets yet.</p>
+      {% if q or selected_status or selected_priority or selected_category or selected_asset or selected_assignee or mine or unassigned or view %}
+        <p>No tickets match your filters.</p>
+      {% else %}
+        <p>No tickets yet.</p>
+      {% endif %}
     </div>
   {% else %}
     <div class="card">
       <table class="table">
         <thead>
           <tr>
-            <th>ID</th>
+            <th><a class="thlink" href="{{ sort_urls.id }}">ID</a></th>
             <th>Number</th>
             <th>Title</th>
-            <th>Priority</th>
-            <th>Status</th>
+            <th><a class="thlink" href="{{ sort_urls.priority }}">Priority</a></th>
+            <th><a class="thlink" href="{{ sort_urls.status }}">Status</a></th>
+            <th>Assignee</th>
             <th>Requester</th>
             <th>Asset</th>
-            <th>Updated</th>
+            <th><a class="thlink" href="{{ sort_urls.updated }}">Updated</a></th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -40,13 +177,41 @@
                 {% endif %}
               </td>
               <td>{{ t.status.value if t.status else "" }}</td>
+              <td>{{ t.assignee.display_name if t.assignee else "" }}</td>
               <td>{{ t.requester.display_name if t.requester else "" }}</td>
               <td>{{ t.asset.hostname if t.asset else "" }}</td>
               <td>{{ t.updated_at.strftime("%Y-%m-%d %H:%M") if t.updated_at else "" }}</td>
+              <td>
+                <form
+                  class="inlineform"
+                  method="post"
+                  action="{{ url_for('web.ticket_delete', ticket_id=t.id) }}"
+                  onsubmit="return confirm('Delete ticket {{ t.ticket_number }}? This cannot be undone.');"
+                >
+                  <button class="button button--danger button--sm" type="submit">Delete</button>
+                </form>
+              </td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
+
+      <div class="pager">
+        <div class="muted">
+          Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong>
+        </div>
+        <div class="pager__actions">
+          {% if prev_url %}
+            <a class="button button--secondary button--sm" href="{{ prev_url }}">Prev</a>
+          {% endif %}
+          {% if next_url %}
+            <a class="button button--secondary button--sm" href="{{ next_url }}">Next</a>
+          {% endif %}
+          {% if last_url %}
+            <a class="button button--secondary button--sm" href="{{ last_url }}">Last</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   {% endif %}
 {% endblock %}

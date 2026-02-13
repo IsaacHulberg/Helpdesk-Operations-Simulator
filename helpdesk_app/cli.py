@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from helpdesk_app.extensions import db
 from helpdesk_app.models import Asset, Priority, Ticket, TicketStatus, User
-from helpdesk_app.tickets import generate_ticket_number
+from helpdesk_app.tickets import format_ticket_number, generate_ticket_number
 
 
 def register_cli(app: Flask) -> None:
@@ -95,6 +95,8 @@ def seed(count: int) -> None:
             updated_at=_utcnow(),
         )
         db.session.add(t)
+        db.session.flush()  # assign id for sequential ticket_number
+        t.ticket_number = format_ticket_number(t.id)
         created += 1
 
     db.session.commit()
